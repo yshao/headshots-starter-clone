@@ -1,6 +1,6 @@
 export const config = {
-  packQueryType: process.env.PACK_QUERY_TYPE as 'users' | 'gallery' | 'both',
-  tuneType: process.env.NEXT_PUBLIC_TUNE_TYPE as 'packs' | 'tune',
+  packQueryType: (process.env.PACK_QUERY_TYPE || 'both') as 'users' | 'gallery' | 'both',
+  tuneType: (process.env.NEXT_PUBLIC_TUNE_TYPE || 'packs') as 'packs' | 'tune',
   stripeEnabled: process.env.NEXT_PUBLIC_STRIPE_IS_ENABLED === 'true',
   deploymentUrl: process.env.DEPLOYMENT_URL,
 } as const;
@@ -27,13 +27,14 @@ export function validateConfig() {
     throw new Error('Invalid NEXT_PUBLIC_STRIPE_IS_ENABLED value');
   }
 
-  // Add Deployment URL validation
+  // Warn about preview URLs but don't block deployment
   if (config.deploymentUrl && isVercelPreviewUrl(config.deploymentUrl)) {
-    throw new Error(
-      'Invalid DEPLOYMENT_URL: Preview URLs cannot be used for webhooks.\n' +
-      'Please use either:\n' +
+    console.warn(
+      'Warning: Preview URLs may not work reliably for webhooks.\n' +
+      'For production use, consider setting DEPLOYMENT_URL to either:\n' +
       '1. Your production domain (e.g., your-app.com)\n' +
-      '2. For local development, use ngrok (e.g., your-tunnel.ngrok.io)'
+      '2. A stable Vercel production URL (e.g., your-app.vercel.app)\n' +
+      '3. For local development, use ngrok (e.g., your-tunnel.ngrok.io)'
     );
   }
 }
